@@ -1,158 +1,1317 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Volume Calculator</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
     <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
     <script src="https://unpkg.com/docx@8.5.0/build/index.js"></script>
-    <!-- Your existing styles here (unchanged) -->
     <style>
-        /* Paste all your existing CSS here - omitted for brevity */
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background: #f5f7fb;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+        .container-custom {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        .top-header {
+            text-align: center;
+            padding: 25px 20px 15px;
+        }
+        .top-header h1 {
+            margin: 0;
+            font-size: 26px;
+            color: #222;
+        }
+        .top-header p {
+            margin: 10px 0 0;
+            font-size: 15px;
+            color: #555;
+            line-height: 1.5;
+        }
+        .section-header {
+            background: linear-gradient(90deg, #0066ff, #1a73e8);
+            color: #fff;
+            padding: 16px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form {
+            padding: 25px;
+        }
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-field {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #333;
+        }
+        input,
+        select,
+        textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+            transition: all 0.3s ease;
+        }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #1a73e8;
+            outline: none;
+            box-shadow: 0 0 5px rgba(33, 150, 243, 0.3);
+        }
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 12px;
+            cursor: pointer;
+        }
+        .sub-section {
+            font-weight: bold;
+            color: #444;
+            font-size: 15px;
+            margin: 15px 0 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .notice {
+            background-color: #e3f2fd;
+            border: 1px solid #bbdefb;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+        .notice p {
+            margin: 0 0 10px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .notice p:first-child {
+            font-weight: bold;
+            color: #0d47a1;
+        }
+        .residence-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .residence-options label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .date-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 10px;
+        }
+        .btn-submit {
+            display: block;
+            background: #1a73e8;
+            color: #fff;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn-submit:hover {
+            background: #005ad6;
+        }
+        .s_inventory_calculator .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 25px 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+        .s_inventory_calculator header h1 {
+            text-align: center;
+            font-size: 28px;
+            color: #0d47a1;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .s_inventory_calculator .inventory-section {
+            border-top: 1px solid #e0e0e0;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+        .s_inventory_calculator .inventory-section h2 {
+            font-size: 20px;
+            color: #2196f3;
+            margin-bottom: 15px;
+        }
+        .s_inventory_calculator .category-section {
+            margin-bottom: 20px;
+        }
+        .s_inventory_calculator .category-section h3 {
+            font-size: 18px;
+            color: #1976d2;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .s_inventory_calculator .item-input {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .s_inventory_calculator select,
+        .s_inventory_calculator input[type="number"],
+        .s_inventory_calculator input[type="text"] {
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        .s_inventory_calculator select {
+            flex-grow: 1;
+        }
+        .s_inventory_calculator input[type="number"],
+        .s_inventory_calculator input[type="text"] {
+            width: 80px;
+        }
+        .s_inventory_calculator .custom-item-input {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .s_inventory_calculator .custom-item-input .dimension-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+        .s_inventory_calculator .calculated-cu-ft {
+            font-weight: bold;
+            color: #2196f3;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .s_inventory_calculator .add-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: #4caf50;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 600;
+        }
+        .s_inventory_calculator .add-btn:hover {
+            background-color: #43a047;
+        }
+        .s_inventory_calculator .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .s_inventory_calculator .selected-items-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+        .s_inventory_calculator .selected-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .s_inventory_calculator .selected-item span {
+            font-weight: 500;
+            flex: 1;
+        }
+        .s_inventory_calculator .item-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .s_inventory_calculator .quantity-btn {
+            background-color: #2196f3;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .s_inventory_calculator .quantity-btn:hover {
+            background-color: #1e88e5;
+        }
+        .s_inventory_calculator .item-units {
+            font-weight: bold;
+            color: #2196f3;
+            min-width: 80px;
+            text-align: right;
+        }
+        .s_inventory_calculator .remove-btn {
+            background-color: #f44336;
+            color: white;
+            padding: 6px 10px;
+            font-size: 14px;
+            font-weight: normal;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .s_inventory_calculator .remove-btn:hover {
+            background-color: #e53935;
+        }
+        .s_inventory_calculator .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            background-color: #0d47a1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 600;
+            margin-top: 25px;
+        }
+        .s_inventory_calculator .calculate-btn:hover {
+            background-color: #093b82;
+        }
+        .s_inventory_calculator .totals-container {
+            text-align: right;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 2px solid #2196f3;
+        }
+        .s_inventory_calculator .totals-container p {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0 0 5px 0;
+        }
+        .s_inventory_calculator .totals-container .grand-total {
+            font-size: 24px;
+            color: #0d47a1;
+        }
+        .s_inventory_calculator label {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .s_inventory_calculator .notification {
+            color: #f57c00;
+            font-size: 14px;
+            margin-bottom: 10px;
+            padding: 5px 10px;
+            background-color: #fff3e0;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        small.sub-text {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
     </style>
-</head>
-<body>
-    <!-- Your existing HTML body here - unchanged -->
-    <div class="container-custom">
-        <!-- Form content unchanged -->
+
+
+
+<div class="container-custom">
+    <div class="top-header">
+        <h1>Volume Calculator</h1>
+        <p>Select your furniture items below and get an instant volume calculation for your move. Our experienced team uses industry-standard measurements.</p>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // Your existing constants and functions unchanged (DECIMAL_LOCALE, calculateCubicFeet, etc.)
-            // ... (all populateCategoryDropdowns, addItem, etc. unchanged)
+    <form id="volume-calculator-form" class="form">
+        <div class="section-header">👤 Customer Details</div>
+        <div class="form-group">
+            <div class="form-field">
+                <label for="first-name">Name *</label>
+                <input type="text" id="first-name" name="first-name" placeholder="First name" autocomplete="given-name" required="">
+            </div>
+            <div class="form-field">
+                <label for="surname">Surname *</label>
+                <input type="text" id="surname" name="surname" placeholder="Last name" autocomplete="family-name" required="">
+            </div>
+        </div>
 
-            // Updated getFormData to include full form fields (for email)
-            function getFormData() {
-                const items = [];
-                document.querySelectorAll('#selected-items-list .selected-item').forEach(item => {
-                    items.push({
-                        name: item.dataset.name,
-                        quantity: parseInt(item.dataset.quantity, 10) || 0,
-                        units: parseFloat(item.dataset.units) || 0
-                    });
+        <div class="sub-section">📞 Contact Numbers</div>
+        <div class="form-group">
+            <div class="form-field">
+                <label for="mobile-number">Mobile Number *</label>
+                <input type="tel" id="mobile-number" name="mobile-number" placeholder="Mobile number" autocomplete="tel" required="">
+            </div>
+        </div>
+
+        <div class="sub-section">📧 Email Addresses</div>
+        <div class="form-group">
+            <div class="form-field">
+                <label for="primary-email">Primary Email *</label>
+                <input type="email" id="primary-email" name="primary-email" placeholder="primary@email.com" autocomplete="email" required="">
+            </div>
+            <div class="form-field">
+                <label for="secondary-email">Secondary Email</label>
+                <input type="email" id="secondary-email" name="secondary-email" placeholder="secondary@email.com" autocomplete="email">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="form-field" style="flex:1;">
+                <label for="paid-by">Removal Paid By</label>
+                <select id="paid-by" name="paid-by" required="">
+                    <option value="">Select who is paying</option>
+                    <option value="client">Client</option>
+                    <option value="company">Company</option>
+                    <option value="insurance">Insurance</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section-header">📍 Address Information</div>
+        <div class="form-group">
+            <div class="form-field" style="flex:1;">
+                <label for="pickup-address"><strong>Pick up Address *</strong></label>
+                <textarea id="pickup-address" name="pickup-address" placeholder="Enter complete pickup address including unit/flat number, street address, suburb, city, postal code" required=""></textarea>
+            </div>
+        </div>
+        <div class="sub-section">🏠 Type of residence at pickup</div>
+        <div class="form-group residence-options">
+            <label for="pickup-townhouse"><input type="radio" id="pickup-townhouse" name="pickup-residence" value="Townhouse" required=""> Townhouse</label>
+            <label for="pickup-detached"><input type="radio" id="pickup-detached" name="pickup-residence" value="Detached House"> Detached House</label>
+            <label for="pickup-apartment"><input type="radio" id="pickup-apartment" name="pickup-residence" value="Apartment"> Apartment</label>
+            <label for="pickup-industrial"><input type="radio" id="pickup-industrial" name="pickup-residence" value="Industrial"> Industrial</label>
+        </div>
+        <div class="form-group">
+            <div class="form-field" style="flex:1;">
+                <label for="delivery-address"><strong>Delivery Address *</strong></label>
+                <textarea id="delivery-address" name="delivery-address" placeholder="Enter complete delivery address including unit/flat number, street address, suburb, city, postal code" required=""></textarea>
+            </div>
+        </div>
+        <div class="sub-section">🏠 Type of residence at delivery</div>
+        <div class="form-group residence-options">
+            <label for="delivery-townhouse"><input type="radio" id="delivery-townhouse" name="delivery-residence" value="Townhouse" required=""> Townhouse</label>
+            <label for="delivery-detached"><input type="radio" id="delivery-detached" name="delivery-residence" value="Detached House"> Detached House</label>
+            <label for="delivery-apartment"><input type="radio" id="delivery-apartment" name="delivery-residence" value="Apartment"> Apartment</label>
+            <label for="delivery-industrial"><input type="radio" id="delivery-industrial" name="delivery-residence" value="Industrial"> Industrial</label>
+        </div>
+
+        <div class="section-header">📅 Date Preferences</div>
+        <div class="sub-section">Select your preferred dates for the moving process</div>
+        <div class="form-group">
+            <div class="form-field">
+                <label for="packing-date">Preferred Packing Date</label>
+                <input type="date" id="packing-date" name="packing-date">
+            </div>
+            <div class="form-field">
+                <label for="removal-date">Preferred Removal Date *</label>
+                <input type="date" id="removal-date" name="removal-date" required="">
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="form-field">
+                <label for="delivery-date">Preferred Delivery Date</label>
+                <input type="date" id="delivery-date" name="delivery-date">
+            </div>
+            <div class="form-field">
+                <label for="re-delivery-date">Preferred Re-Delivery Date</label>
+                <input type="date" id="re-delivery-date" name="re-delivery-date">
+            </div>
+        </div>
+
+        <div class="section-header">♿ Accessibility &amp; Special Requirements</div>
+        <div class="sub-section">⚠️ Important Notice</div>
+        <div class="notice">
+            <p><strong>Truck Access:</strong></p>
+            <p>Our trucks require more space than cars. Narrow driveways, tight corners, overhanging trees or shrubs may require parking further away. Some complexes also have weight &amp; height restrictions – if trucks cannot enter, a shuttle service may be required at an extra cost.</p>
+        </div>
+        <div class="form-group">
+            <div class="form-field" style="flex:1;">
+                <label for="truckAccess">Is your old &amp; new premises accessible for a large truck?</label>
+                <select id="truckAccess" name="truckAccess" required="">
+                    <option value="">Select...</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="form-field" style="flex:1;">
+                <label for="loadingShuttle">Shuttle at loading?</label>
+                <small class="sub-text">(Required if truck has to park 50m+ away from your home to load)</small>
+                <select id="loadingShuttle" name="loadingShuttle" required="">
+                    <option value="">Select...</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="form-field" style="flex:1;">
+                <label for="deliveryShuttle">Shuttle at delivery?</label>
+                <small class="sub-text">(Required if truck has to park 50m+ away from your home to offload)</small>
+                <select id="deliveryShuttle" name="deliveryShuttle" required="">
+                    <option value="">Select...</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="form-field" style="flex:1;">
+                <label for="longCarry">Is it a long carry?</label>
+                <small class="sub-text">(Extra cost may apply when walking distance is more than 50m without shuttle)</small>
+                <select id="longCarry" name="longCarry" required="">
+                    <option value="">Select...</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="form-field" style="flex:1;">
+                <label for="oldStairs">Are there stairs at your old home?</label>
+                <small class="sub-text">(Extra cost if furniture must be carried over 2+ flights of stairs)</small>
+                <select id="oldStairs" name="oldStairs" required="">
+                    <option value="">Select...</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="form-field" style="flex:1;">
+                <label for="newStairs">Are there stairs at your new home?</label>
+                <small class="sub-text">(Extra cost if furniture must be carried over 2+ flights of stairs)</small>
+                <select id="newStairs" name="newStairs" required="">
+                    <option value="">Select...</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="form-field" style="flex:1;">
+                <label for="heavyItems">Extra large or heavy furniture items?</label>
+                <small class="sub-text">Describe pianos, safes, pool tables, gym equipment, etc.</small>
+                <textarea id="heavyItems" name="heavyItems" rows="3"></textarea>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="form-field" style="flex:1;">
+                <label for="potPlants">Any pot plants to be moved?</label>
+                <small class="sub-text">List plants that need to be transported</small>
+                <textarea id="potPlants" name="potPlants" rows="3"></textarea>
+            </div>
+        </div>
+
+        <div class="section-header">📦 Inventory Check List</div>
+        <div class="s_inventory_calculator">
+            <div class="container">
+                <div class="inventory-section">
+                    <h2>Add Items from the List</h2>
+                    <div id="category-sections"></div>
+                </div>
+                <div class="inventory-section">
+                    <h2>Add a Custom Item</h2>
+                    <div class="custom-item-input">
+                        <label for="item-name">Custom Item Name</label>
+                        <input type="text" id="item-name" name="item-name" placeholder="e.g. Bucket" autocomplete="off" style="width: 100%; padding: 10px; margin-bottom: 10px;">
+                        <div class="dimension-inputs">
+                            <div>
+                                <label for="width">Width (inches)</label>
+                                <input type="number" id="width" name="width" placeholder="Width" min="0" step="0.1" autocomplete="off" style="width: 100%;">
+                            </div>
+                            <div>
+                                <label for="height">Height (inches)</label>
+                                <input type="number" id="height" name="height" placeholder="Height" min="0" step="0.1" autocomplete="off" style="width: 100%;">
+                            </div>
+                            <div>
+                                <label for="depth">Depth (inches)</label>
+                                <input type="number" id="depth" name="depth" placeholder="Depth" min="0" step="0.1" autocomplete="off" style="width: 100%;">
+                            </div>
+                        </div>
+                        <div id="calculated-cu-ft-custom" class="calculated-cu-ft">Calculated Volume: 0 cu ft</div>
+                        <label for="quantity">Quantity</label>
+                        <input type="number" id="quantity" name="quantity" placeholder="Quantity" min="0" value="0" autocomplete="off" style="width: 100%; margin-bottom: 10px;">
+                        <button class="add-btn" id="add-custom-btn" aria-label="Add custom item to inventory">Add Item</button>
+                    </div>
+                </div>
+                <div class="inventory-section">
+                    <div class="list-header">
+                        <h2>Your Selected Items</h2>
+                    </div>
+                    <ul id="selected-items-list" class="selected-items-list"></ul>
+                </div>
+                <div class="totals-container">
+                    <p id="total-volume-display"></p>
+                    <p id="cbf-total-display" class="grand-total"></p>
+                    <button type="submit" class="calculate-btn" id="submit-btn">Submit</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const DECIMAL_LOCALE = 'en-US';
+        const INCHES_PER_CUBIC_FOOT = 1728;
+        const MULTIPLIER = 17;
+        const BUFFER_PERCENTAGE = 0.20;
+
+        const logoSvg = `
+<svg width="300" height="100" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#800080;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#4B0082;stop-opacity:1" />
+        </linearGradient>
+        <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#008000;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#006400;stop-opacity:1" />
+        </linearGradient>
+    </defs>
+    <g transform="skewX(-5)">
+        <text x="10" y="35" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="url(#grad1)">LEVINE NAMTRANS MOVERS</text>
+        <text x="10" y="50" font-family="Arial, sans-serif" font-size="12" fill="url(#grad1)">(PTY) LTD</text>
+    </g>
+    <path d="M10 70 Q 150 60 290 70" stroke="url(#grad2)" stroke-width="3" fill="none"/>
+    <g transform="skewX(-15)">
+        <text x="10" y="95" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="url(#grad2)">the better moving selection</text>
+    </g>
+</svg>
+        `;
+
+        function calculateCubicFeet(width, height, depth) {
+            const volumeInches = width * height * depth;
+            return volumeInches > 0 ? (volumeInches / INCHES_PER_CUBIC_FOOT) : 0.00;
+        }
+
+        function formatCuFt(value) {
+            return parseFloat(value.toFixed(2)).toString();
+        }
+
+        function formatVolume(volume) {
+            const fixed = volume.toFixed(2);
+            let display;
+            if (fixed.endsWith('.00')) {
+                display = parseInt(fixed).toLocaleString(DECIMAL_LOCALE);
+            } else {
+                const decimals = fixed.split('.')[1];
+                const numValue = parseFloat(fixed);
+                if (decimals.endsWith('0') && decimals !== '00') {
+                    display = numValue.toLocaleString(DECIMAL_LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+                } else {
+                    display = numValue.toLocaleString(DECIMAL_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                }
+            }
+            return display;
+        }
+
+        function updateCalculatedCuFt() {
+            const width = parseFloat(document.getElementById('width')?.value) || 0;
+            const height = parseFloat(document.getElementById('height')?.value) || 0;
+            const depth = parseFloat(document.getElementById('depth')?.value) || 0;
+            const cuFt = calculateCubicFeet(width, height, depth);
+            document.getElementById('calculated-cu-ft-custom').textContent = `Calculated Volume: ${formatCuFt(cuFt)} cu ft`;
+            return cuFt;
+        }
+
+        function populateCategoryDropdowns() {
+            const categorySections = document.getElementById('category-sections');
+            if (!categorySections) return;
+
+            const inventoryData = [
+                { category: "ENTRANCE HALL", description: "Chair Arm", units: 1.0, icon: "🪑" },
+                { category: "ENTRANCE HALL", description: "Occasional", units: 1.0, icon: "🪑" },
+                { category: "ENTRANCE HALL", description: "O/Stuffed", units: 1.5, icon: "🪑" },
+                { category: "ENTRANCE HALL", description: "Grandfather Clock", units: 1.5, icon: "🕰️" },
+                { category: "ENTRANCE HALL", description: "Half Moon Table", units: 1.5, icon: "🪞" },
+                { category: "ENTRANCE HALL", description: "Hall Stand", units: 1.5, icon: "🧥" },
+                { category: "ENTRANCE HALL", description: "Lamp Standard", units: 0.5, icon: "💡" },
+                { category: "LOUNGE", description: "1 Seater / armchair", units: 1.0, icon: "🛋️" },
+                { category: "LOUNGE", description: "2 Seater", units: 2.0, icon: "🛋️" },
+                { category: "LOUNGE", description: "3 Seater", units: 3.0, icon: "🛋️" },
+                { category: "LOUNGE", description: "4 Seater", units: 4.0, icon: "🛋️" },
+                { category: "LOUNGE", description: "Corner couch", units: 3.0, icon: "🛋️" },
+                { category: "LOUNGE", description: "L-Shape", units: 5.0, icon: "🛋️" },
+                { category: "LOUNGE", description: "C.D. Stand", units: 1.5, icon: "📀" },
+                { category: "LOUNGE", description: "Chair", units: 1.0, icon: "🪑" },
+                { category: "LOUNGE", description: "DSTV Dish", units: 0.5, icon: "📡" },
+                { category: "LOUNGE", description: "DSTV,DVD,VCR", units: 0.5, icon: "🎥" },
+                { category: "LOUNGE", description: "Music system", units: 1.0, icon: "🎵" },
+                { category: "LOUNGE", description: "Hi-Fi Speakers (L)", units: 2.0, icon: "🔊" },
+                { category: "LOUNGE", description: "Hi-Fi Speakers (S)", units: 2.5, icon: "🔊" },
+                { category: "LOUNGE", description: "Hi-Fi Stand", units: 1.5, icon: "🔊" },
+                { category: "LOUNGE", description: "Lamp: (Large)", units: 1.0, icon: "💡" },
+                { category: "LOUNGE", description: "Lamp: (Small)", units: 0.05, icon: "💡" },
+                { category: "LOUNGE", description: "keyboard", units: 1.5, icon: "🎹" },
+                { category: "LOUNGE", description: "Ottoman", units: 1.0, icon: "🪑" },
+                { category: "LOUNGE", description: "Piano: Grand", units: 6.0, icon: "🎹" },
+                { category: "LOUNGE", description: "Piano: Upright", units: 3.0, icon: "🎹" },
+                { category: "LOUNGE", description: "Show Case/display", units: 1.0, icon: "🖼️" },
+                { category: "LOUNGE", description: "T.V. (45 INCH & below)", units: 0.5, icon: "📺" },
+                { category: "LOUNGE", description: "T.V.: (Big Screen)", units: 1.5, icon: "📺" },
+                { category: "LOUNGE", description: "Table: Coffee", units: 1.0, icon: "☕" },
+                { category: "LOUNGE", description: "Table: Side", units: 0.5, icon: "🍽️" },
+                { category: "LOUNGE", description: "Wall Unit (1pc)", units: 1.0, icon: "🗄️" },
+                { category: "LOUNGE", description: "Wall Unit (2pc)", units: 2.0, icon: "🗄️" },
+                { category: "LOUNGE", description: "Wall Unit (3pc)", units: 3.0, icon: "🗄️" },
+                { category: "KITCHEN/APPLIANCE", description: "Bar Fridge/wine cooler", units: 0.5, icon: "🧊" },
+                { category: "KITCHEN/APPLIANCE", description: "Shelf", units: 2.0, icon: "📦" },
+                { category: "KITCHEN/APPLIANCE", description: "Chair (Straight / Upright)", units: 0.5, icon: "🪑" },
+                { category: "KITCHEN/APPLIANCE", description: "Clothes Airer", units: 0.5, icon: "🧺" },
+                { category: "KITCHEN/APPLIANCE", description: "Cabinet L", units: 1.0, icon: "🗄️" },
+                { category: "KITCHEN/APPLIANCE", description: "Cabinet M", units: 1.5, icon: "🗄️" },
+                { category: "KITCHEN/APPLIANCE", description: "Dishwasher", units: 1.0, icon: "🍽️" },
+                { category: "KITCHEN/APPLIANCE", description: "Fans", units: 0.5, icon: "💨" },
+                { category: "KITCHEN/APPLIANCE", description: "Washing Machine", units: 1.0, icon: "🧺" },
+                { category: "KITCHEN/APPLIANCE", description: "Tumble Drier", units: 1.0, icon: "🧺" },
+                { category: "KITCHEN/APPLIANCE", description: "Sewing Machine/overlocker", units: 0.5, icon: "🪡" },
+                { category: "KITCHEN/APPLIANCE", description: "Heaters", units: 5.0, icon: "🔥" },
+                { category: "KITCHEN/APPLIANCE", description: "Ironing Board", units: 0.5, icon: "🥼" },
+                { category: "KITCHEN/APPLIANCE", description: "Iron", units: 0.5, icon: "🔧" },
+                { category: "KITCHEN/APPLIANCE", description: "Microwave Oven", units: 0.5, icon: "🍳" },
+                { category: "KITCHEN/APPLIANCE", description: "Veggie Rack", units: 0.5, icon: "🥕" },
+                { category: "KITCHEN/APPLIANCE", description: "Gas Stove", units: 2.0, icon: "🍳" },
+                { category: "KITCHEN/APPLIANCE", description: "Stove Standard", units: 1.5, icon: "🍳" },
+                { category: "KITCHEN/APPLIANCE", description: "Sewing Machine cabinet", units: 1.5, icon: "🪡" },
+                { category: "KITCHEN/APPLIANCE", description: "Vacuum Cleaner", units: 0.5, icon: "🧹" },
+                { category: "KITCHEN/APPLIANCE", description: "Freezer 10 cft", units: 2.0, icon: "🧊" },
+                { category: "KITCHEN/APPLIANCE", description: "Freezer 11-15 cft", units: 3.0, icon: "🧊" },
+                { category: "KITCHEN/APPLIANCE", description: "Freezer 16 plus cft", units: 4.0, icon: "🧊" },
+                { category: "KITCHEN/APPLIANCE", description: "Refrigerator 6cft", units: 2.0, icon: "🧊" },
+                { category: "KITCHEN/APPLIANCE", description: "Refrigerator 7-10cft", units: 3.0, icon: "🧊" },
+                { category: "KITCHEN/APPLIANCE", description: "Refrigerator 11 plus cft", units: 4.0, icon: "🧊" },
+                { category: "SERVANTS Q", description: "1 Seater", units: 1.0, icon: "🛋️" },
+                { category: "SERVANTS Q", description: "2 Seater", units: 2.0, icon: "🛋️" },
+                { category: "SERVANTS Q", description: "Bed (Double)", units: 2.5, icon: "🛏️" },
+                { category: "SERVANTS Q", description: "Bed (Single)", units: 1.0, icon: "🛏️" },
+                { category: "SERVANTS Q", description: "Chairs", units: 1.0, icon: "🪑" },
+                { category: "SERVANTS Q", description: "Dressing Table", units: 1.0, icon: "🪞" },
+                { category: "SERVANTS Q", description: "T.V.", units: 0.5, icon: "📺" },
+                { category: "SERVANTS Q", description: "Table", units: 1.0, icon: "🍽️" },
+                { category: "SERVANTS Q", description: "Wardrobe", units: 3.0, icon: "🧥" },
+                { category: "SERVANTS Q", description: "Drawers", units: 1.0, icon: "🗄️" },
+                { category: "DINING ROOM", description: "Cabinet (L)", units: 1.5, icon: "🗄️" },
+                { category: "DINING ROOM", description: "Cabinet (M)", units: 1.0, icon: "🗄️" },
+                { category: "DINING ROOM", description: "D/Room Chair", units: 0.5, icon: "🪑" },
+                { category: "DINING ROOM", description: "D/Table (12 seater)", units: 12.0, icon: "🍽️" },
+                { category: "DINING ROOM", description: "D/Table (4 seater)", units: 4.0, icon: "🍽️" },
+                { category: "DINING ROOM", description: "D/Table (6 seater)", units: 6.0, icon: "🍽️" },
+                { category: "DINING ROOM", description: "D/Table (8 seater)", units: 8.0, icon: "🍽️" },
+                { category: "DINING ROOM", description: "Hostess / Buttlers tray", units: 10.0, icon: "🍽️" },
+                { category: "DINING ROOM", description: "Server", units: 1.0, icon: "🍽️" },
+                { category: "DINING ROOM", description: "Sideboard", units: 0.5, icon: "🗄️" },
+                { category: "DINING ROOM", description: "Tea Trolley", units: 0.5, icon: "🍽️" },
+                { category: "MISCELLANEOUS", description: "Bean Bag", units: 0.5, icon: "🪑" },
+                { category: "MISCELLANEOUS", description: "Canoe", units: 0.5, icon: "🚤" },
+                { category: "MISCELLANEOUS", description: "Kiddies Chair", units: 0.5, icon: "👶" },
+                { category: "MISCELLANEOUS", description: "Kiddies Table", units: 0.5, icon: "👶" },
+                { category: "MISCELLANEOUS", description: "Toy Box", units: 0.5, icon: "🧸" },
+                { category: "MISCELLANEOUS", description: "Sandpit (S)", units: 0.5, icon: "🏖️" },
+                { category: "MISCELLANEOUS", description: "Sandpit (M)", units: 1.0, icon: "🏖️" },
+                { category: "MISCELLANEOUS", description: "Fish Tank (S)", units: 0.5, icon: "🐠" },
+                { category: "MISCELLANEOUS", description: "Fish Tank (M)", units: 0.0, icon: "🐠" },
+                { category: "MISCELLANEOUS", description: "Prams", units: 0.5, icon: "👶" },
+                { category: "MISCELLANEOUS", description: "Safes / Rifle", units: 2.0, icon: "🔒" },
+                { category: "MISCELLANEOUS", description: "Pots - Empty", units: 0.5, icon: "🌱" },
+                { category: "MISCELLANEOUS", description: "Pot Plants (L - 4 man only)", units: 1.5, icon: "🌳" },
+                { category: "MISCELLANEOUS", description: "Pot Plants (M - 2-3 man)", units: 1.0, icon: "🌳" },
+                { category: "MISCELLANEOUS", description: "Pot Plants (S - 1 man)", units: 0.5, icon: "🌳" },
+                { category: "MISCELLANEOUS", description: "Stands", units: 1.5, icon: "🌴" },
+                { category: "MISCELLANEOUS", description: "Trampoline - dismantled", units: 7.5, icon: "🤸" },
+                { category: "MISCELLANEOUS", description: "Exercise Bicycle", units: 1.0, icon: "🚴" },
+                { category: "MISCELLANEOUS", description: "Health Walker", units: 1.5, icon: "🚶" },
+                { category: "MISCELLANEOUS", description: "Treadmill", units: 3.0, icon: "🏃" },
+                { category: "MISCELLANEOUS", description: "Gas bottle", units: 0.5, icon: "⛽" },
+                { category: "MISCELLANEOUS", description: "Ornaments (S - 1 man)", units: 0.5, icon: "🎨" },
+                { category: "MISCELLANEOUS", description: "Ornaments (M - 2-3 men)", units: 1.0, icon: "🎨" },
+                { category: "MISCELLANEOUS", description: "Ornaments (L - 4man only)", units: 1.5, icon: "🎨" },
+                { category: "MISCELLANEOUS", description: "Mirrors", units: 0.5, icon: "🪞" },
+                { category: "MISCELLANEOUS", description: "Paintings / Pictures", units: 0.5, icon: "🖼️" },
+                { category: "FAMILY ROOM", description: "Alcohol Cabinet", units: 2.0, icon: "🍷" },
+                { category: "FAMILY ROOM", description: "Bar Stool", units: 0.5, icon: "🪑" },
+                { category: "FAMILY ROOM", description: "Bar Unit L", units: 2.0, icon: "🍺" },
+                { category: "FAMILY ROOM", description: "Bookcase L", units: 1.5, icon: "📚" },
+                { category: "FAMILY ROOM", description: "Bookcase M", units: 1.0, icon: "📚" },
+                { category: "FAMILY ROOM", description: "Bookcase S", units: 0.5, icon: "📚" },
+                { category: "FAMILY ROOM", description: "Cabinet S", units: 0.5, icon: "🗄️" },
+                { category: "FAMILY ROOM", description: "Wine Stand / Rack", units: 1.5, icon: "🍷" },
+                { category: "FAMILY ROOM", description: "Coffee Table (S)", units: 0.5, icon: "☕" },
+                { category: "FAMILY ROOM", description: "Coffee Table (M)", units: 1.0, icon: "☕" },
+                { category: "FAMILY ROOM", description: "Coffee Table (L)", units: 1.5, icon: "☕" },
+                { category: "BEDROOMS", description: "Bed (Double)", units: 2.5, icon: "🛏️" },
+                { category: "BEDROOMS", description: "Bed (Queen / King)", units: 4.0, icon: "🛏️" },
+                { category: "BEDROOMS", description: "Bed - bunk", units: 3.0, icon: "🛏️" },
+                { category: "BEDROOMS", description: "Bed - single", units: 1.0, icon: "🛏️" },
+                { category: "BEDROOMS", description: "Sleeper Couch Day Bed", units: 1.5, icon: "🛋️" },
+                { category: "BEDROOMS", description: "Chest of Drawers (M)", units: 1.0, icon: "🗄️" },
+                { category: "BEDROOMS", description: "Chest of Drawers (L)", units: 1.5, icon: "🗄️" },
+                { category: "BEDROOMS", description: "Clothes Basket", units: 0.5, icon: "🧺" },
+                { category: "BEDROOMS", description: "Cot - Assembled", units: 2.0, icon: "👶" },
+                { category: "BEDROOMS", description: "Cot - Disassembled", units: 0.5, icon: "📦" },
+                { category: "BEDROOMS", description: "Dres Table (L)", units: 2.0, icon: "🪞" },
+                { category: "BEDROOMS", description: "Dres Table (M)", units: 1.0, icon: "🪞" },
+                { category: "BEDROOMS", description: "Headboard", units: 1.5, icon: "🛏️" },
+                { category: "BEDROOMS", description: "Kist (M)", units: 1.0, icon: "📦" },
+                { category: "BEDROOMS", description: "Kist (L)", units: 1.5, icon: "📦" },
+                { category: "BEDROOMS", description: "Bedside pedestals", units: 0.5, icon: "🗄️" },
+                { category: "BEDROOMS", description: "TV", units: 0.5, icon: "📺" },
+                { category: "BEDROOMS", description: "Wardrobe (M)", units: 2.5, icon: "🧥" },
+                { category: "BEDROOMS", description: "Wardrobe (L)", units: 4.0, icon: "🧥" },
+                { category: "GARAGE/GARDEN", description: "Bicycle", units: 1.5, icon: "🚲" },
+                { category: "GARAGE/GARDEN", description: "Bin", units: 0.5, icon: "🗑️" },
+                { category: "GARAGE/GARDEN", description: "Bird Cage stand", units: 1.0, icon: "🐦" },
+                { category: "GARAGE/GARDEN", description: "Birdbath", units: 0.5, icon: "🐦" },
+                { category: "GARAGE/GARDEN", description: "Braai - Gas / Weber", units: 1.0, icon: "🔥" },
+                { category: "GARAGE/GARDEN", description: "Clothes horse", units: 0.5, icon: "🧺" },
+                { category: "GARAGE/GARDEN", description: "Chair (Stack / Fold)", units: 0.5, icon: "🪑" },
+                { category: "GARAGE/GARDEN", description: "Cooler Box", units: 0.5, icon: "❄️" },
+                { category: "GARAGE/GARDEN", description: "Fishing Rods", units: 0.5, icon: "🎣" },
+                { category: "GARAGE/GARDEN", description: "Garden Bench", units: 2.0, icon: "🪑" },
+                { category: "GARAGE/GARDEN", description: "Garden Ornaments", units: 1.5, icon: "🌺" },
+                { category: "GARAGE/GARDEN", description: "Garden Statues", units: 2.0, icon: "🗿" },
+                { category: "GARAGE/GARDEN", description: "Garden/Patio Table", units: 1.5, icon: "🍽️" },
+                { category: "GARAGE/GARDEN", description: "Garden/Patio chairs", units: 1.0, icon: "🪑" },
+                { category: "GARAGE/GARDEN", description: "Patio 1 seater", units: 1.0, icon: "🪑" },
+                { category: "GARAGE/GARDEN", description: "Patio 2 seater", units: 2.0, icon: "🪑" },
+                { category: "GARAGE/GARDEN", description: "Patio 3 seater", units: 3.0, icon: "🪑" },
+                { category: "GARAGE/GARDEN", description: "Garden Tools", units: 1.0, icon: "🔧" },
+                { category: "GARAGE/GARDEN", description: "Golf Bag", units: 1.5, icon: "⛳" },
+                { category: "GARAGE/GARDEN", description: "Hose Pipe", units: 0.5, icon: "💧" },
+                { category: "GARAGE/GARDEN", description: "Ladder", units: 1.0, icon: "🪜" },
+                { category: "GARAGE/GARDEN", description: "Saw Bench", units: 2.5, icon: "🪚" },
+                { category: "GARAGE/GARDEN", description: "Lawn Mower", units: 0.5, icon: "✂️" },
+                { category: "GARAGE/GARDEN", description: "Edge Trimmer", units: 0.5, icon: "✂️" },
+                { category: "GARAGE/GARDEN", description: "Shelf", units: 1.5, icon: "📦" },
+                { category: "GARAGE/GARDEN", description: "Suitcase", units: 0.5, icon: "🧳" },
+                { category: "GARAGE/GARDEN", description: "Table (Plastic)", units: 0.5, icon: "🍽️" },
+                { category: "GARAGE/GARDEN", description: "Toolbox/toolset", units: 0.5, icon: "🔧" },
+                { category: "GARAGE/GARDEN", description: "Trunks", units: 0.5, icon: "📦" },
+                { category: "GARAGE/GARDEN", description: "Umbrella", units: 1.5, icon: "☂️" },
+                { category: "GARAGE/GARDEN", description: "Welder/Compressor", units: 0.5, icon: "⚡" },
+                { category: "GARAGE/GARDEN", description: "Wheelbarrow", units: 0.5, icon: "🚜" },
+                { category: "STUDY / OFFICE", description: "Cabinet (Display) (M)", units: 1.0, icon: "🗄️" },
+                { category: "STUDY / OFFICE", description: "Cabinet (Display) (L)", units: 1.5, icon: "🗄️" },
+                { category: "STUDY / OFFICE", description: "Carpets (M)", units: 0.5, icon: "🧱" },
+                { category: "STUDY / OFFICE", description: "Carpets (L)", units: 1.0, icon: "🧱" },
+                { category: "STUDY / OFFICE", description: "Computers / Printers", units: 0.5, icon: "💻" },
+                { category: "STUDY / OFFICE", description: "Desk L", units: 2.5, icon: "💻" },
+                { category: "STUDY / OFFICE", description: "Desk M", units: 2.0, icon: "💻" },
+                { category: "STUDY / OFFICE", description: "Study / computer table", units: 1.5, icon: "💻" },
+                { category: "STUDY / OFFICE", description: "Drawing Board", units: 0.5, icon: "📐" },
+                { category: "STUDY / OFFICE", description: "Office Chair", units: 1.0, icon: "🪑" },
+                { category: "CARTONS ( ADDITIONAL)", description: "Storage Crates", units: 0.5, icon: "📦" },
+                { category: "CARTONS ( ADDITIONAL)", description: "Linnen Cartons", units: 0.5, icon: "📦" },
+                { category: "CARTONS ( ADDITIONAL)", description: "W/Drobe Cartons", units: 0.5, icon: "📦" },
+                { category: "CARTONS ( ADDITIONAL)", description: "Crockery Cartons", units: 0.3, icon: "🍽️" },
+                { category: "CARTONS ( ADDITIONAL)", description: "Garage Boxes", units: 0.3, icon: "📦" },
+                { category: "CARTONS ( ADDITIONAL)", description: "Bags / Basket", units: 0.5, icon: "🧺" },
+                { category: "CARTONS ( ADDITIONAL)", description: "buckets", units: 0.25, icon: "🪣" }
+            ];
+
+            const categories = {};
+            inventoryData.forEach(item => {
+                if (!categories[item.category]) categories[item.category] = [];
+                categories[item.category].push(item);
+            });
+
+            for (const category in categories) {
+                const section = document.createElement('div');
+                section.className = 'category-section';
+
+                const header = document.createElement('h3');
+                header.textContent = category;
+                section.appendChild(header);
+
+                const itemInput = document.createElement('div');
+                itemInput.className = 'item-input';
+
+                const select = document.createElement('select');
+                select.id = `${category.toLowerCase().replace(/ /g, '-')}-select`;
+                select.name = `${category.toLowerCase().replace(/ /g, '-')}-select`;
+                select.setAttribute('autocomplete', 'off');
+
+                const defaultOption = document.createElement('option');
+                defaultOption.value = "";
+                defaultOption.textContent = "--- Select an Item ---";
+                defaultOption.disabled = true;
+                defaultOption.selected = true;
+                select.appendChild(defaultOption);
+
+                categories[category].forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.description;
+                    option.textContent = `${item.icon} ${item.description} (${formatCuFt(item.units)} cu ft)`;
+                    option.setAttribute('data-units', item.units);
+                    select.appendChild(option);
                 });
 
-                const totalVolume = Array.from(document.querySelectorAll('#selected-items-list .selected-item'))
-                    .reduce((sum, item) => {
-                        const units = parseFloat(item.dataset.units) || 0;
-                        const quantity = parseInt(item.dataset.quantity, 10) || 0;
-                        const baseCuFt = quantity * units;
-                        const name = item.dataset.name;
-                        const itemVol = getItemVolume(baseCuFt, name);
-                        return sum + itemVol;
-                    }, 0);
+                const quantityLabel = document.createElement('label');
+                quantityLabel.htmlFor = `${category.toLowerCase().replace(/ /g, '-')}-quantity`;
+                quantityLabel.textContent = "Quantity";
+                const quantityInput = document.createElement('input');
+                quantityInput.type = "number";
+                quantityInput.id = `${category.toLowerCase().replace(/ /g, '-')}-quantity`;
+                quantityInput.name = `${category.toLowerCase().replace(/ /g, '-')}-quantity`;
+                quantityInput.min = "0";
+                quantityInput.value = "0";
+                quantityInput.autocomplete = "off";
 
-                const formattedTotal = formatVolume(totalVolume);
+                const addButton = document.createElement('button');
+                addButton.className = 'add-btn';
+                addButton.id = `${category.toLowerCase().replace(/ /g, '-')}-add-btn`;
+                addButton.setAttribute('aria-label', `Add selected item from ${category} to inventory`);
+                addButton.textContent = "Add";
 
-                return {
-                    customer: {
-                        name: `${document.getElementById('first-name').value.trim()} ${document.getElementById('surname').value.trim()}`,
-                        mobileNumber: document.getElementById('mobile-number').value.trim(),
-                        primaryEmail: document.getElementById('primary-email').value.trim(),
-                        secondaryEmail: document.getElementById('secondary-email').value.trim(),
-                        paidBy: document.getElementById('paid-by').value,
-                        pickupAddress: document.getElementById('pickup-address').value.trim(),
-                        pickupResidence: document.querySelector('input[name="pickup-residence"]:checked')?.value || '',
-                        deliveryAddress: document.getElementById('delivery-address').value.trim(),
-                        deliveryResidence: document.querySelector('input[name="delivery-residence"]:checked')?.value || '',
-                        packingDate: document.getElementById('packing-date').value,
-                        removalDate: document.getElementById('removal-date').value,
-                        deliveryDate: document.getElementById('delivery-date').value,
-                        reDeliveryDate: document.getElementById('re-delivery-date').value,
-                        truckAccess: document.getElementById('truckAccess').value,
-                        loadingShuttle: document.getElementById('loadingShuttle').value,
-                        deliveryShuttle: document.getElementById('deliveryShuttle').value,
-                        longCarry: document.getElementById('longCarry').value,
-                        oldStairs: document.getElementById('oldStairs').value,
-                        newStairs: document.getElementById('newStairs').value,
-                        heavyItems: document.getElementById('heavyItems').value.trim(),
-                        potPlants: document.getElementById('potPlants').value.trim(),
-                    },
-                    inventory: items,
-                    totalVolume: formattedTotal,
-                };
+                itemInput.appendChild(select);
+                itemInput.appendChild(quantityLabel);
+                itemInput.appendChild(quantityInput);
+                itemInput.appendChild(addButton);
+                section.appendChild(itemInput);
+                categorySections.appendChild(section);
+
+                addButton.addEventListener('click', addItem);
             }
+        }
 
-            // Updated generatePDF to return blob instead of saving
-            async function generatePDFBlob(formData) {
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF();
-                let yPosition = 10;
+        function addItem(event) {
+            event.preventDefault();
+            const button = event.target;
+            const selectId = button.id.replace('-add-btn', '-select');
+            const quantityId = button.id.replace('-add-btn', '-quantity');
+            const select = document.getElementById(selectId);
+            const quantityInput = document.getElementById(quantityId);
 
-                // Logo (unchanged)
-                const logoDataURL = await getLogoDataURL();
-                doc.addImage(logoDataURL, 'PNG', 50, yPosition, 100, 33);
-                yPosition += 40;
+            if (!select || !quantityInput) return;
 
-                // Rest of PDF generation unchanged...
-                // (Title, tables, total, footer - same as before)
+            const selectedItem = select.options[select.selectedIndex];
+            const itemName = selectedItem.value;
+            let quantity = parseInt(quantityInput.value) || 0;
+            const units = parseFloat(selectedItem.getAttribute('data-units')) || 0;
 
-                return doc.output('blob');
+            if (quantity > 0 && itemName && !isNaN(units) && units > 0) {
+                createListItem(selectedItem.textContent, itemName, quantity, units);
+                select.selectedIndex = 0;
+                quantityInput.value = "0";
+                select.focus();
             }
+        }
 
-            // Updated generateWord to return blob
-            async function generateWordBlob(formData) {
-                const { Document, Packer } = docx;
-                // Your existing doc creation...
-                const blob = await Packer.toBlob(doc);
-                return blob;
+        function addCustomItem(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('item-name');
+            const widthInput = document.getElementById('width');
+            const heightInput = document.getElementById('height');
+            const depthInput = document.getElementById('depth');
+            const quantityInput = document.getElementById('quantity');
+            if (!nameInput || !widthInput || !heightInput || !depthInput || !quantityInput) return;
+
+            const name = nameInput.value.trim();
+            const width = parseFloat(widthInput.value) || 0;
+            const height = parseFloat(heightInput.value) || 0;
+            const depth = parseFloat(depthInput.value) || 0;
+            const units = calculateCubicFeet(width, height, depth);
+            const quantity = parseInt(quantityInput.value) || 0;
+
+            if (name && !isNaN(units) && units > 0 && quantity > 0) {
+                createListItem(`📦 ${name} (${formatCuFt(units)} cu ft)`, name, quantity, units);
+                nameInput.value = '';
+                widthInput.value = '';
+                heightInput.value = '';
+                depthInput.value = '';
+                quantityInput.value = "0";
+                document.getElementById('calculated-cu-ft-custom').textContent = `Calculated Volume: 0 cu ft`;
+                nameInput.focus();
             }
+        }
 
-            // Updated submitForm to send to Worker
-            async function submitForm(event) {
-                event.preventDefault();
-                if (!validateForm()) {
-                    alert("Please fill in all required fields and add at least one inventory item before submitting.");
-                    return;
-                }
+        function createListItem(fullDescription, name, quantity, units) {
+            const listElement = document.getElementById('selected-items-list');
+            if (!listElement) return;
+            const listItem = document.createElement('li');
+            listItem.className = 'selected-item';
+            listItem.dataset.name = name;
+            listItem.dataset.units = units;
+            listItem.dataset.quantity = quantity;
 
-                const formData = getFormData();
-                try {
-                    // Generate blobs
-                    const pdfBlob = await generatePDFBlob(formData);
-                    const wordBlob = await generateWordBlob(formData);
+            const baseCuFt = quantity * units;
+            const baseDisplay = formatCuFt(baseCuFt);
 
-                    // Prepare FormData for upload
-                    const uploadData = new FormData();
-                    uploadData.append('data', new Blob([JSON.stringify(formData)], { type: 'application/json' }));
-                    uploadData.append('pdf', pdfBlob, 'volume-submission.pdf');
-                    uploadData.append('docx', wordBlob, 'volume-submission.docx');
+            listItem.innerHTML = `
+                <span>${fullDescription}</span>
+                <div class="item-controls">
+                    <button class="quantity-btn" data-change="-1" aria-label="Decrease quantity">-</button>
+                    <span class="item-quantity-display">${quantity}</span>
+                    <button class="quantity-btn" data-change="1" aria-label="Increase quantity">+</button>
+                </div>
+                <span class="item-units">${baseDisplay} cu ft</span>
+                <button class="remove-btn" aria-label="Remove item">Remove</button>
+            `;
 
-                    // Send to Worker
-                    const response = await fetch('https://your-worker.your-subdomain.workers.dev/submit', {  // Replace with your Worker URL
-                        method: 'POST',
-                        body: uploadData,
-                    });
+            listElement.appendChild(listItem);
+            updateTotal();
 
-                    if (response.ok) {
-                        alert('Form submitted and email sent successfully! Check sales@namtrans.com.');
-                        document.getElementById('volume-calculator-form').reset();  // Optional reset
-                        updateTotal();  // Reset totals
-                    } else {
-                        throw new Error('Submission failed');
-                    }
-                } catch (error) {
-                    console.error(error);
-                    alert('Error sending email. Please download files manually and email them.');
-                    // Fallback: Generate and download locally
-                    generatePDF(formData);
-                    generateWord(formData);
-                }
-            }
-
-            // Event listeners (unchanged, but submitForm now async)
-            document.getElementById('add-custom-btn')?.addEventListener('click', addCustomItem);
-            document.getElementById('submit-btn')?.addEventListener('click', submitForm);
-            populateCategoryDropdowns();
-
-            // Real-time calc (unchanged)
-            ['width', 'height', 'depth'].forEach(id => {
-                document.getElementById(id)?.addEventListener('input', updateCalculatedCuFt);
+            listItem.querySelectorAll('.quantity-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    updateItemQuantity(this);
+                });
             });
+            listItem.querySelector('.remove-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                removeItem(this);
+            });
+        }
+
+        function updateItemQuantity(btn) {
+            const listItem = btn.closest('li');
+            if (!listItem) return;
+            let quantity = parseInt(listItem.dataset.quantity, 10) || 0;
+            const units = parseFloat(listItem.dataset.units) || 0;
+            const change = parseInt(btn.dataset.change, 10) || 0;
+            const name = listItem.dataset.name;
+
+            quantity += change;
+            if (quantity <= 0) {
+                removeItem(btn);
+                return;
+            }
+
+            listItem.dataset.quantity = quantity;
+            listItem.querySelector('.item-quantity-display').textContent = quantity;
+
+            const baseCuFt = quantity * units;
+            const baseDisplay = formatCuFt(baseCuFt);
+            listItem.querySelector('.item-units').textContent = `${baseDisplay} cu ft`;
+            updateTotal();
+        }
+
+        function removeItem(btn) {
+            const listItem = btn.closest('li');
+            if (!listItem) return;
+            listItem.remove();
+            updateTotal();
+        }
+
+        function getItemVolume(baseCuFt, name) {
+            const multipliedVol = baseCuFt * MULTIPLIER;
+            return parseFloat(multipliedVol.toFixed(2));
+        }
+
+        function updateTotal() {
+            const totalVolumeElement = document.getElementById('total-volume-display');
+            const cbfTotalElement = document.getElementById('cbf-total-display');
+            if (!totalVolumeElement || !cbfTotalElement) return;
+            let totalVolume = 0;
+            const items = document.querySelectorAll('.selected-items-list .selected-item');
+            items.forEach(item => {
+                const units = parseFloat(item.dataset.units) || 0;
+                const quantity = parseInt(item.dataset.quantity, 10) || 0;
+                const baseCuFt = quantity * units;
+                const name = item.dataset.name;
+                const itemVol = getItemVolume(baseCuFt, name);
+                totalVolume += itemVol;
+            });
+
+            const cbfTotalRaw = totalVolume * (1 + BUFFER_PERCENTAGE);
+            const cbfTotal = parseFloat(cbfTotalRaw.toFixed(2));
+            const formattedTotal = formatVolume(totalVolume);
+            const formattedCbf = formatVolume(cbfTotal);
+            totalVolumeElement.textContent = `Total Volume: ${formattedTotal} cu ft`;
+            cbfTotalElement.textContent = `Total Volume incl. Contents: ${formattedCbf} cu ft`;
+        }
+
+        function getFormData() {
+            const items = [];
+            document.querySelectorAll('#selected-items-list .selected-item').forEach(item => {
+                items.push({
+                    name: item.dataset.name,
+                    quantity: parseInt(item.dataset.quantity, 10) || 0,
+                    units: parseFloat(item.dataset.units) || 0
+                });
+            });
+
+            const totalVolume = Array.from(document.querySelectorAll('#selected-items-list .selected-item'))
+                .reduce((sum, item) => {
+                    const units = parseFloat(item.dataset.units) || 0;
+                    const quantity = parseInt(item.dataset.quantity, 10) || 0;
+                    const baseCuFt = quantity * units;
+                    const name = item.dataset.name;
+                    const itemVol = getItemVolume(baseCuFt, name);
+                    return sum + itemVol;
+                }, 0);
+
+            const formattedTotal = formatVolume(totalVolume);
+
+            return {
+                customer: {
+                    name: `${document.getElementById('first-name').value.trim()} ${document.getElementById('surname').value.trim()}`,
+                    mobileNumber: document.getElementById('mobile-number').value.trim(),
+                    primaryEmail: document.getElementById('primary-email').value.trim(),
+                    secondaryEmail: document.getElementById('secondary-email').value.trim(),
+                },
+                inventory: items,
+                totalVolume: formattedTotal,
+            };
+        }
+
+        function validateForm() {
+            const requiredFields = document.querySelectorAll('#volume-calculator-form [required]');
+            let isValid = true;
+            requiredFields.forEach(field => {
+                if (!field.value || (field.type === 'radio' && !document.querySelector(`input[name="${field.name}"]:checked`))) {
+                    isValid = false;
+                    field.style.borderColor = '#f44336';
+                } else {
+                    field.style.borderColor = '';
+                }
+            });
+            const selectedItems = document.getElementById('selected-items-list');
+            if (!selectedItems || selectedItems.children.length === 0) {
+                isValid = false;
+                alert("Please add at least one item to your inventory list before submitting.");
+            }
+            return isValid;
+        }
+
+       
+
+        async function generatePDF(formData) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            let yPosition = 10;
+
+
+            // Title
+            doc.setFontSize(18);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(0, 0, 0);
+            doc.text('Volume Calculator Submission', 105, yPosition, {align: 'center'});
+            yPosition += 15;
+
+            // Client Contact Info Table
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "bold");
+            doc.text('Client Contact Information', 14, yPosition);
+            yPosition += 10;
+
+            const contactTableData = [
+                ['Field', 'Details'],
+                ['Name', formData.customer.name],
+                ['Mobile Number', formData.customer.mobileNumber],
+                ['Primary Email', formData.customer.primaryEmail],
+                ['Secondary Email', formData.customer.secondaryEmail]
+            ];
+
+            doc.autoTable({
+                startY: yPosition,
+                head: [['Field', 'Details']],
+                body: contactTableData.slice(1),
+                theme: 'grid',
+                styles: { fontSize: 10, cellPadding: 3 },
+                headStyles: { fillColor: [26, 115, 232], textColor: 255, fontStyle: 'bold' },
+                columnStyles: { 0: { fontStyle: 'bold' } },
+                margin: { left: 14, right: 14 }
+            });
+
+            yPosition = doc.lastAutoTable.finalY + 10;
+
+            // Furniture Items Table
+            doc.setFont("helvetica", "bold");
+            doc.text('Furniture Items', 14, yPosition);
+            yPosition += 10;
+
+            const inventoryTableData = formData.inventory.map(item => {
+                const baseCuFt = item.quantity * item.units;
+                const itemVol = getItemVolume(baseCuFt, item.name);
+                const itemFormatted = formatVolume(itemVol);
+                return [item.name, item.quantity, `${itemFormatted} cu ft`];
+            });
+
+            doc.autoTable({
+                startY: yPosition,
+                head: [['Item Name', 'Quantity', 'Volume (cu ft)']],
+                body: inventoryTableData,
+                theme: 'grid',
+                styles: { fontSize: 10, cellPadding: 3 },
+                headStyles: { fillColor: [26, 115, 232], textColor: 255, fontStyle: 'bold' },
+                columnStyles: { 0: { cellWidth: 120 } },
+                margin: { left: 14, right: 14 }
+            });
+
+            yPosition = doc.lastAutoTable.finalY + 10;
+
+            // Total
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(14);
+            doc.text(`Total Calculated Volume: ${formData.totalVolume} cubic feet`, 14, yPosition);
+
+            // Footer notice
+            yPosition += 10;
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text('Please send this document to sales@namtrans.com', 105, yPosition, {align: 'center'});
+
+            doc.save('volume-submission.pdf');
+        }
+
+        async function generateWord(formData) {
+            const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType } = docx;
+            const doc = new Document({
+                sections: [{
+                    properties: {},
+                    children: [
+                        new Paragraph({
+                            children: [
+                                new TextRun({
+                                    text: "Volume Calculator Submission",
+                                    bold: true,
+                                    size: 28
+                                })
+                            ],
+                            alignment: AlignmentType.CENTER
+                        }),
+                        new Paragraph({
+                            children: [
+                                new TextRun({
+                                    text: "Client Contact Information",
+                                    bold: true,
+                                    size: 24
+                                })
+                            ]
+                        }),
+                        new Table({
+                            width: {
+                                size: 100,
+                                type: WidthType.PERCENTAGE,
+                            },
+                            rows: [
+                                new TableRow({
+                                    children: [
+                                        new TableCell({
+                                            children: [new Paragraph("Name")],
+                                        }),
+                                        new TableCell({
+                                            children: [new Paragraph(formData.customer.name)],
+                                        })
+                                    ]
+                                }),
+                                new TableRow({
+                                    children: [
+                                        new TableCell({
+                                            children: [new Paragraph("Mobile Number")],
+                                        }),
+                                        new TableCell({
+                                            children: [new Paragraph(formData.customer.mobileNumber)],
+                                        })
+                                    ]
+                                }),
+                                new TableRow({
+                                    children: [
+                                        new TableCell({
+                                            children: [new Paragraph("Primary Email")],
+                                        }),
+                                        new TableCell({
+                                            children: [new Paragraph(formData.customer.primaryEmail)],
+                                        })
+                                    ]
+                                }),
+                                new TableRow({
+                                    children: [
+                                        new TableCell({
+                                            children: [new Paragraph("Secondary Email")],
+                                        }),
+                                        new TableCell({
+                                            children: [new Paragraph(formData.customer.secondaryEmail)],
+                                        })
+                                    ]
+                                })
+                            ]
+                        }),
+                        new Paragraph({
+                            children: [
+                                new TextRun({
+                                    text: `Total Calculated Volume: ${formData.totalVolume} cubic feet`,
+                                    bold: true,
+                                    size: 20
+                                })
+                            ],
+                            alignment: AlignmentType.RIGHT
+                        })
+                    ]
+                }]
+            });
+
+            const blob = await Packer.toBlob(doc);
+            saveAs(blob, 'volume-submission.docx');
+        }
+
+        function submitForm(event) {
+            event.preventDefault();
+            if (!validateForm()) {
+                alert("Please fill in all required fields and add at least one inventory item before submitting.");
+                return;
+            }
+
+            const formData = getFormData();
+            alert('Generating downloads... Please remember to send the files to sales@namtrans.com');
+
+            generatePDF(formData);
+            generateWord(formData).catch(err => console.error('Word generation error:', err));
+        }
+
+        // Event listeners
+        document.getElementById('add-custom-btn')?.addEventListener('click', addCustomItem);
+        document.getElementById('submit-btn')?.addEventListener('click', submitForm);
+        populateCategoryDropdowns();
+
+        // Real-time calculation for custom item
+        ['width', 'height', 'depth'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', updateCalculatedCuFt);
         });
-    </script>
-</body>
-</html>
+    });
+</script> 
